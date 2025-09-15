@@ -1,4 +1,4 @@
-/* Container */
+/* ================== Base Container ================== */
 .dashboard-container {
   height: 100vh;
   background: radial-gradient(circle at top, #0a0f1c, #05080f);
@@ -32,7 +32,7 @@
   overflow: hidden;
 }
 
-/* Sidebar */
+/* ================== Sidebar ================== */
 .sidebar {
   width: 280px;
   background: #0a152b;
@@ -95,7 +95,7 @@
   box-shadow: 0 0 15px rgba(0, 180, 255, 0.55);
 }
 
-/* Main Content */
+/* ================== Main Content ================== */
 .main-content {
   flex: 1;
   padding: 30px;
@@ -111,7 +111,7 @@
   -webkit-text-fill-color: transparent;
 }
 
-/* Stats Section */
+/* ================== Stats Section ================== */
 .main-flex {
   display: flex;
   gap: 30px;
@@ -160,7 +160,7 @@
   box-shadow: 0 0 15px rgba(0, 180, 255, 0.35);
 }
 
-/* Calendar */
+/* ================== Calendar ================== */
 .calendar-container {
   flex: 1;
   background: #0a152b;
@@ -199,7 +199,7 @@
   color: #64748b;
 }
 
-/* Buttons */
+/* ================== Buttons ================== */
 .btn {
   padding: 12px 18px;
   border-radius: 10px;
@@ -237,10 +237,137 @@
   box-shadow: 0 0 20px rgba(255, 56, 96, 0.6);
 }
 
-/* Placeholder */
+/* ================== Placeholder ================== */
 .placeholder {
   font-size: 1.2rem;
   color: #9ca3af;
   text-align: center;
   margin-top: 50px;
+}
+
+/* ================== Tablet ================== */
+@media (max-width: 1024px) {
+  .dashboard-layout {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 180, 255, 0.25);
+  }
+
+  .main-content {
+    padding: 20px;
+  }
+
+  .main-flex {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .calendar-container {
+    width: 100%;
+  }
+
+  .stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+}
+
+/* ================== Mobile ================== */
+@media (max-width: 600px) {
+  .dashboard-container {
+    padding: 15px;
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .dashboard-title {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+  }
+
+  .dashboard-layout {
+    flex-direction: column;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  .sidebar {
+    padding: 12px;
+    gap: 10px;
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+
+  .student-list {
+    max-height: 25vh;
+    overflow-y: auto;
+  }
+
+  .student-item {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+
+  .main-content {
+    padding: 15px;
+  }
+
+  .student-heading {
+    font-size: 1.2rem;
+  }
+
+  .main-flex {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+    font-size: 12px;
+  }
+
+  .stat-card h3 {
+    font-size: 1.2rem;
+  }
+
+  .calendar-container {
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .custom-calendar .react-calendar__tile {
+    padding: 6px;
+    font-size: 12px;
+  }
+
+  .lecture-summary h3 {
+    font-size: 1rem;
+  }
+
+  .attendance-table th,
+  .attendance-table td {
+    font-size: 12px;
+    padding: 6px;
+  }
+
+  .btn {
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+
+  .clear-btn,
+  .clear-all-btn {
+    width: 100%;
+  }
 }

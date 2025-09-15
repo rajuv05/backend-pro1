@@ -20,7 +20,7 @@ function MarkAttendance() {
     formData.append("file", file);
 
     try {
-      const res = await axios.post("http://localhost:8080/api/face/detect", formData, {
+      const res = await axios.post(`${process.env.REACT_APP_API_URL}/face/detect`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setMessage(`✅ Faces detected: ${res.data.facesDetected}`);

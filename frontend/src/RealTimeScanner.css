@@ -84,3 +84,157 @@
   margin: 0.4rem auto;
   text-align: left;
 }
+/* 🎓 Lecture Selector */
+.lecture-select {
+  margin: 15px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.lecture-select label {
+  color: #f0f0f0;
+}
+
+.lecture-select select {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.25s ease-in-out;
+  outline: none;
+  min-width: 180px;
+}
+
+.lecture-select select:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #4facfe;
+  transform: scale(1.03);
+}
+
+.lecture-select select:focus {
+  border-color: #00c6ff;
+  box-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+}
+
+/* Dropdown options */
+.lecture-select option {
+  background: #001f3f;
+  color: #fff;
+  padding: 10px;
+}
+/* Dropdowns (Lecture + Camera selector) */
+.lecture-select,
+.camera-toggle {
+  margin: 0.8rem 0;
+  text-align: left;
+}
+
+.lecture-select label,
+.camera-toggle label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  color: #bbb;
+}
+
+/* Style <select> box */
+.lecture-select select,
+.camera-toggle select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: #101520; /* dark bg */
+  color: #fff; /* white text */
+  font-size: 0.95rem;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(30, 144, 255, 0.3);
+  transition: all 0.2s;
+}
+
+/* Hover + focus effect */
+.lecture-select select:hover,
+.camera-toggle select:hover {
+  background: #1a1f2e;
+}
+
+.lecture-select select:focus,
+.camera-toggle select:focus {
+  outline: none;
+  background: #1a1f2e;
+  box-shadow: 0 0 10px #1e90ff;
+}
+/* Zoom Control Styling */
+.zoom-control {
+  margin-top: 15px;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+  color: #e0e8f0;
+}
+
+.zoom-control label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 10px;
+  color: #cfd8e3;
+}
+
+/* Slider Base */
+.zoom-control input[type="range"] {
+  -webkit-appearance: none;
+  width: 80%;
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #0d1b2a, #1b263b, #415a77);
+  outline: none;
+  transition: background 0.3s;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(0, 0, 30, 0.5);
+}
+
+/* Slider Thumb (circle handle) */
+.zoom-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1e3a8a; /* deep navy */
+  border: 2px solid #93c5fd; /* light blue accent */
+  cursor: pointer;
+  box-shadow: 0 0 6px #3b82f6;
+  transition: 0.2s;
+}
+
+.zoom-control input[type="range"]::-webkit-slider-thumb:hover {
+  background: #2563eb;
+  box-shadow: 0 0 10px #60a5fa;
+}
+
+/* For Firefox */
+.zoom-control input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1e3a8a;
+  border: 2px solid #93c5fd;
+  cursor: pointer;
+  box-shadow: 0 0 6px #3b82f6;
+  transition: 0.2s;
+}
+
+.zoom-control input[type="range"]::-moz-range-thumb:hover {
+  background: #2563eb;
+  box-shadow: 0 0 10px #60a5fa;
+}

@@ -6,12 +6,19 @@ import "./RealTimeScanner.css";
 export default function RealTimeScanner() {
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
+
   const [message, setMessage] = useState("Waiting for scan...");
   const [faces, setFaces] = useState([]);
   const [glowType, setGlowType] = useState(""); // "", "success", "fail"
   const [isScanning, setIsScanning] = useState(true);
+  const [selectedLecture, setSelectedLecture] = useState("None");
+  const [facingMode, setFacingMode] = useState("user"); // front/back camera
 
-  /** Convert a webcam screenshot (dataURL) to Blob */
+  // 🔍 Zoom states
+  const [zoom, setZoom] = useState(1);
+  const [maxZoom, setMaxZoom] = useState(1);
+
+  /** Convert screenshot to Blob */
   const dataURLtoBlob = (dataURL) => {
     const [meta, base64] = dataURL.split(",");
     const mime = meta.match(/:(.*?);/)[1];
@@ -21,26 +28,50 @@ export default function RealTimeScanner() {
     return new Blob([arr], { type: mime });
   };
 
-  /** Glow animation helper */
+  /** Glow helper */
   const triggerGlow = (type) => {
     setGlowType(type);
-    setTimeout(() => setGlowType(""), 2000);
+    setTimeout(() => setGlowType(""), 1200);
   };
 
-  /** Send frame to backend */
+  /** Attendance API */
+  const markAttendance = async (identity, rollNo, lecture) => {
+    try {
+      await axios.post(
+        "http://localhost:8080/face/recognize",
+        null,
+        { params: { name: identity, rollNo, lecture } }
+      );
+      setMessage(`✅ Marked ${identity} (${lecture})`);
+      triggerGlow("success");
+    } catch (err) {
+      console.error("Attendance error:", err);
+      setMessage("❌ Attendance failed");
+      triggerGlow("fail");
+    }
+  };
+
+  /** Frame → backend */
   const captureAndSend = useCallback(async () => {
     if (!webcamRef.current) return;
+    if (selectedLecture === "None") {
+      setMessage("⚠️ Select a lecture to start scanning");
+      return;
+    }
+
     const imageSrc = webcamRef.current.getScreenshot();
     if (!imageSrc) return;
 
     const blob = dataURLtoBlob(imageSrc);
     const formData = new FormData();
     formData.append("file", blob, "frame.jpg");
+    formData.append("lecture", selectedLecture);
 
     try {
       const { data } = await axios.post(
-        "http://localhost:8080/api/face/recognize",
-        formData,
+        "http://localhost:8080/face/recognize",
+                formData,
+
         { headers: { "Content-Type": "multipart/form-data" } }
       );
 
@@ -48,34 +79,40 @@ export default function RealTimeScanner() {
       setMessage(msg);
       setFaces(data.faces || []);
 
+      if (data.faces?.length > 0) {
+        data.faces.forEach((f) => {
+          if (f.identity !== "Unknown" && f.rollNo) {
+            markAttendance(f.identity, f.rollNo, selectedLecture);
+          }
+        });
+      }
+
       if (msg.toLowerCase().includes("marked") || msg.includes("✅")) {
         triggerGlow("success");
       } else if (
-        msg.toLowerCase().includes("no recog") ||
         msg.toLowerCase().includes("unknown") ||
+        msg.toLowerCase().includes("no recog") ||
         msg.includes("❌")
       ) {
         triggerGlow("fail");
       }
     } catch (err) {
       console.error("🚨 Backend error:", err);
-      setMessage("⚠️ Error connecting to backend");
+      setMessage("⚠️ Backend error");
       triggerGlow("fail");
     }
-  }, []);
+  }, [selectedLecture]);
 
-  /** Smooth scanning loop using requestAnimationFrame */
+  /** Faster scanning loop */
   useEffect(() => {
-    let timer;
-    const scan = () => {
-      captureAndSend();
-      timer = setTimeout(() => requestAnimationFrame(scan), 3000); // every 3s
-    };
-    if (isScanning) scan();
-    return () => clearTimeout(timer);
-  }, [captureAndSend, isScanning]);
+    let interval;
+    if (isScanning && selectedLecture !== "None") {
+      interval = setInterval(() => captureAndSend(), 1000);
+    }
+    return () => clearInterval(interval);
+  }, [captureAndSend, isScanning, selectedLecture]);
 
-  /** Draw detection boxes */
+  /** Draw faces */
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
@@ -83,42 +120,120 @@ export default function RealTimeScanner() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    faces.forEach((face) => {
-      const pad = 4; // tighten box slightly
+    faces.forEach((f) => {
+      const pad = 4;
       ctx.beginPath();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = face.identity !== "Unknown" ? "lime" : "red";
-      ctx.rect(
-        face.x + pad,
-        face.y + pad,
-        face.width - pad * 2,
-        face.height - pad * 2
-      );
+      ctx.strokeStyle = f.identity !== "Unknown" ? "#00ff88" : "#ff0044";
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 8;
+      ctx.rect(f.x + pad, f.y + pad, f.width - pad * 2, f.height - pad * 2);
       ctx.stroke();
 
-      // Gradient label background
-      const gradient = ctx.createLinearGradient(0, 0, 120, 0);
+      ctx.shadowBlur = 0;
+      const gradient = ctx.createLinearGradient(0, 0, 160, 0);
       gradient.addColorStop(0, "#ffffff");
-      gradient.addColorStop(1, "#001f54");
+      gradient.addColorStop(1, "#00aaff");
       ctx.fillStyle = gradient;
       ctx.font = "16px Poppins, sans-serif";
       ctx.fillText(
-        face.identity !== "Unknown"
-          ? `${face.identity} (${Number(face.confidence ?? face.distance ?? 0).toFixed(1)})`
+        f.identity !== "Unknown"
+          ? `${f.identity} (${Number(f.confidence ?? f.distance ?? 0).toFixed(
+              1
+            )})`
           : "Unknown",
-        face.x + pad,
-        face.y - 6
+        f.x + pad,
+        f.y - 6
       );
     });
   }, [faces]);
 
+  /** Handle zoom slider change */
+  const handleZoomChange = async (e) => {
+    const newZoom = parseFloat(e.target.value);
+    setZoom(newZoom);
+
+    const video = webcamRef.current?.video;
+    if (video) {
+      const [track] = video.srcObject.getVideoTracks();
+      try {
+        await track.applyConstraints({ advanced: [{ zoom: newZoom }] });
+      } catch (err) {
+        console.warn("Zoom not supported:", err);
+      }
+    }
+  };
+
+  /** Get camera zoom capabilities whenever camera changes */
+  useEffect(() => {
+    const checkZoomSupport = async () => {
+      if (facingMode !== "environment") {
+        setMaxZoom(1);
+        setZoom(1);
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { exact: "environment" } },
+        });
+        const track = stream.getVideoTracks()[0];
+        const capabilities = track.getCapabilities();
+        if (capabilities.zoom) {
+          setMaxZoom(capabilities.zoom.max);
+          setZoom(capabilities.zoom.min || 1);
+        } else {
+          setMaxZoom(1);
+          setZoom(1);
+        }
+        track.stop();
+      } catch (err) {
+        console.warn("Zoom capability check failed:", err);
+        setMaxZoom(1);
+      }
+    };
+
+    checkZoomSupport();
+  }, [facingMode]);
+
   return (
     <div className="scanner-container">
       <div className="scanner-card">
-        <h2>👁️ Real-Time Face Scanner</h2>
-        <p className="subtitle">Scan faces and recognize students instantly</p>
+        <h2>👁️ Real-Time Scanner</h2>
+        <p className="subtitle">Fast face recognition & attendance</p>
         <p className="scan-message">{message}</p>
 
+        {/* Lecture Selector */}
+        <div className="lecture-select">
+          <label>Select Lecture:</label>
+          <select
+            value={selectedLecture}
+            onChange={(e) => setSelectedLecture(e.target.value)}
+          >
+            <option value="None">-- Select Lecture --</option>
+            <option value="MCE">MCE</option>
+            <option value="DSGT">DSGT</option>
+            <option value="COA">COA</option>
+            <option value="AOA">AOA</option>
+            <option value="OE">OE</option>
+            <option value="ED">ED</option>
+            <option value="ESE">ESE</option>
+          </select>
+        </div>
+
+        {/* Camera Selector */}
+        <div className="camera-toggle">
+          <label>Camera:</label>
+          <select
+            value={facingMode}
+            onChange={(e) => setFacingMode(e.target.value)}
+          >
+            <option value="user">Front Camera</option>
+            <option value="environment">Rear Camera</option>
+          </select>
+        </div>
+
+        {/* Webcam & Overlay */}
         <div
           className={`webcam-wrapper ${
             glowType === "success"
@@ -134,30 +249,35 @@ export default function RealTimeScanner() {
             screenshotFormat="image/jpeg"
             width={640}
             height={480}
-            videoConstraints={{ facingMode: "user" }}
+            videoConstraints={{ facingMode }}
           />
           <canvas ref={canvasRef} width={640} height={480} className="overlay" />
         </div>
 
+        {/* ✅ Zoom Slider only if rear cam & zoom supported */}
+        {facingMode === "environment" && maxZoom > 1 && (
+          <div className="zoom-control">
+            <label>Zoom:</label>
+            <input
+              type="range"
+              min="1"
+              max={maxZoom}
+              step="0.1"
+              value={zoom}
+              onChange={handleZoomChange}
+              style={{ width: "80%", marginTop: "10px" }}
+            />
+          </div>
+        )}
+
         {faces.length > 0 && (
           <div className="faces-list">
-            {faces.map((face, idx) => (
-              <div key={idx} className="face-card">
+            {faces.map((f, i) => (
+              <div key={i} className="face-card">
                 <strong>
-                  Face #{idx + 1}: {face.identity}{" "}
-                  {face.confidence &&
-                    `(${Number(face.confidence).toFixed(1)})`}
+                  #{i + 1}: {f.identity}{" "}
+                  {f.confidence && `(${Number(f.confidence).toFixed(1)})`}
                 </strong>
-                {face.alternatives?.length > 0 && (
-                  <ul>
-                    {face.alternatives.map((alt, i) => (
-                      <li key={i}>
-                        {i + 1}. {alt.name} (Roll: {alt.rollNo}, conf:{" "}
-                        {Number(alt.confidence).toFixed(1)})
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
             ))}
           </div>
@@ -167,7 +287,7 @@ export default function RealTimeScanner() {
           className="toggle-scan-btn"
           onClick={() => setIsScanning((s) => !s)}
         >
-          {isScanning ? "⏸ Pause Scanning" : "▶️ Resume Scanning"}
+          {isScanning ? "⏸ Pause" : "▶️ Resume"}
         </button>
       </div>
     </div>

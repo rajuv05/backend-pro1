@@ -5,12 +5,13 @@ import "./AttendanceList.css";
 const AttendanceList = () => {
   const [records, setRecords] = useState([]);
 
-  useEffect(() => {
-    axios
-      .get("http://localhost:8080/api/attendance/list") // ✅ fixed endpoint
-      .then((res) => setRecords(res.data))
-      .catch((err) => console.error("❌ Error fetching attendance:", err));
-  }, []);
+useEffect(() => {
+  axios
+    .get(`${process.env.REACT_APP_API_URL}/attendance/list`) // ✅ template string
+    .then((res) => setRecords(res.data))
+    .catch((err) => console.error("❌ Error fetching attendance:", err));
+}, []);
+
 
   return (
     <div className="attendance-container">

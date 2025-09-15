@@ -12,10 +12,12 @@ const AttendanceDashboard = () => {
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [year, setYear] = useState(new Date().getFullYear());
 
+  const subjects = ["MCE", "DSGT", "COA", "AOA", "OE", "ED", "ESE"];
+
   // 🔹 Fetch all students
   const fetchStudents = () => {
     axios
-      .get("http://localhost:8080/api/attendance/students")
+      .get(`${process.env.REACT_APP_API_URL}/attendance/students`)
       .then((res) => setStudents(res.data))
       .catch((err) => console.error(err));
   };
@@ -29,7 +31,7 @@ const AttendanceDashboard = () => {
     if (selectedStudent) {
       axios
         .get(
-          `http://localhost:8080/api/attendance/${selectedStudent.rollNo}?month=${month}&year=${year}`
+          `${process.env.REACT_APP_API_URL}/attendance/${selectedStudent.rollNo}?month=${month}&year=${year}`
         )
         .then((res) => setAttendance(res.data))
         .catch((err) => console.error(err));
@@ -44,7 +46,7 @@ const AttendanceDashboard = () => {
   const clearAttendance = async (rollNo) => {
     if (!window.confirm("Are you sure you want to clear this student's attendance?")) return;
     try {
-      await axios.delete(`http://localhost:8080/api/attendance/clear/${rollNo}`);
+      await axios.delete(`${process.env.REACT_APP_API_URL}/attendance/clear/${rollNo}`);
       alert("✅ Attendance cleared for student " + rollNo);
       if (selectedStudent?.rollNo === rollNo) setAttendance([]);
       fetchStudents();
@@ -58,7 +60,7 @@ const AttendanceDashboard = () => {
   const clearAllAttendance = async () => {
     if (!window.confirm("⚠️ Are you sure you want to clear ALL students' attendance?")) return;
     try {
-      await axios.delete("http://localhost:8080/api/attendance/clear-all");
+      await axios.delete(`${process.env.REACT_APP_API_URL}/attendance/clear-all`);
       alert("✅ Cleared attendance for all students");
       setAttendance([]);
       setSelectedStudent(null);
@@ -108,9 +110,12 @@ const AttendanceDashboard = () => {
     return "";
   };
 
+  // ✅ Count per subject
+  const getSubjectCount = (subj) =>
+    attendance.filter((a) => a.lecture === subj).length;
+
   return (
     <div className="dashboard-container">
-      {/* Title */}
       <h2 className="dashboard-title gradient-text">📅 Attendance Dashboard</h2>
 
       <div className="dashboard-layout">
@@ -145,7 +150,6 @@ const AttendanceDashboard = () => {
               ))}
           </ul>
 
-          {/* 🔹 Button moved to bottom */}
           <div className="sidebar-bottom">
             <button className="btn clear-all-btn" onClick={clearAllAttendance}>
               🗑️ Clear All Attendance
@@ -166,11 +170,11 @@ const AttendanceDashboard = () => {
                 <div className="stats-cards">
                   <div className="stat-card present">
                     <h3>{presentDays}</h3>
-                    <p>Present</p>
+                    <p>Present Days</p>
                   </div>
                   <div className="stat-card absent">
                     <h3>{absentDays}</h3>
-                    <p>Absent</p>
+                    <p>Absent Days</p>
                   </div>
                   <div className="stat-card holiday">
                     <h3>{holidayCount}</h3>
@@ -194,7 +198,6 @@ const AttendanceDashboard = () => {
                     className="custom-calendar"
                   />
 
-                  {/* Clear attendance button under calendar */}
                   <button
                     className="btn clear-btn"
                     onClick={() => clearAttendance(selectedStudent.rollNo)}
@@ -202,6 +205,27 @@ const AttendanceDashboard = () => {
                     🗑️ Clear {selectedStudent.name}'s Attendance
                   </button>
                 </div>
+              </div>
+
+              {/* ✅ Lecture-wise Summary */}
+              <div className="lecture-summary">
+                <h3>📖 Lecture-wise Attendance</h3>
+                <table className="attendance-table">
+                  <thead>
+                    <tr>
+                      <th>Subject</th>
+                      <th>Presents</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {subjects.map((subj) => (
+                      <tr key={subj}>
+                        <td>{subj}</td>
+                        <td>{getSubjectCount(subj)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </>
           ) : (

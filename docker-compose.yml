@@ -1,31 +1,21 @@
 version: "3.8"
-services:
-  mysql:
-    image: mysql:8.0
-    container_name: attendance-mysql
-    restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: attendance_db
-      MYSQL_USER: attendance_user
-      MYSQL_PASSWORD: attendance123
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
 
+services:
   backend:
-    build: .
-    container_name: attendance-backend
-    restart: always
-    depends_on:
-      - mysql
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/attendance_db
-      SPRING_DATASOURCE_USERNAME: attendance_user
-      SPRING_DATASOURCE_PASSWORD: attendance123
+    build: ./backend
+    container_name: face-backend
     ports:
       - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ep-falling-salad-adm7k1ia-pooler.c-2.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&channelBinding=require
+      SPRING_DATASOURCE_USERNAME: neondb_owner
+      SPRING_DATASOURCE_PASSWORD: npg_Ly1HkrAGRV5I
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
 
-volumes:
-  mysql_data:
+  frontend:
+    build:
+      context: ./frontend
+    container_name: face-frontend
+    ports:
+      - "3000:80"

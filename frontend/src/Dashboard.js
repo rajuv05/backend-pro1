@@ -22,7 +22,7 @@ function Dashboard() {
   return (
     <div className="dashboard-root">
       <div className="dashboard-card">
-        <h2 className="welcome-text">👋 Welcome Admin</h2>
+        <h2 className="welcome-text">👋 Welcome, {username}</h2>
         <p className="subtitle">Face Recognition Attendance System</p>
 
         <div className="actions-grid">
